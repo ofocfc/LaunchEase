@@ -11,7 +11,7 @@
     "把熟悉的启动台": "Bring the familiar Launchpad",
     "带回你的 Mac。": "back to your Mac.",
     "LaunchEase 用跟手翻页、清晰的应用网格、自由整理和完整辅助功能，让寻找应用重新变得简单。": "LaunchEase makes finding apps effortless again with fluid paging, a clear app grid, flexible organization, and complete accessibility support.",
-    "免费下载 v1.1.0": "Free Download v1.1.0",
+    "免费下载 v1.1.1": "Free Download v1.1.1",
     "查看源代码": "View Source Code",
     "✓ 永久免费": "✓ Free forever",
     "✓ 无广告与账号": "✓ No ads or accounts",

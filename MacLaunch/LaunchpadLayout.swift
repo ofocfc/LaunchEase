@@ -76,15 +76,26 @@ final class LaunchpadLayoutStore: ObservableObject {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        if let data = defaults.data(forKey: Keys.layout),
-           let layout = try? JSONDecoder().decode(StoredLayout.self, from: data) {
+        let primaryData = defaults.data(forKey: Keys.layout)
+        let backupData = defaults.data(forKey: Keys.layoutBackup)
+        if let layout = Self.decodeLayout(primaryData) {
             storedLayout = layout
+        } else if let layout = Self.decodeLayout(backupData) {
+            // Recover the last known-good snapshot if the primary defaults
+            // entry was interrupted or became unreadable.
+            storedLayout = layout
+            defaults.set(backupData, forKey: Keys.layout)
         } else {
             storedLayout = StoredLayout(order: [], folders: [])
         }
     }
 
     func reconcile(apps: [InstalledApp]) {
+        // The first reconciliation can happen before the asynchronous app scan
+        // completes. An empty snapshot is not authoritative: persisting it here
+        // would erase the saved order and folders on every cold launch.
+        guard !apps.isEmpty else { return }
+
         let appsByID = Dictionary(uniqueKeysWithValues: apps.map { ($0.id, $0) })
         var claimedAppIDs = Set<String>()
         var foldersByID: [String: LaunchpadFolder] = [:]
@@ -136,7 +147,9 @@ final class LaunchpadLayoutStore: ObservableObject {
         }
 
         items = nextItems
-        persistCurrentItems()
+        // Reconciliation only reflects the current scan in memory. Persisting
+        // here would discard app IDs that are temporarily unavailable, such
+        // as apps on a disconnected volume, and could dissolve their folders.
     }
 
     func move(_ sourceID: String, before targetID: String) {
@@ -371,10 +384,17 @@ final class LaunchpadLayoutStore: ObservableObject {
 
     private func persistStoredLayout() {
         guard let data = try? JSONEncoder().encode(storedLayout) else { return }
+        defaults.set(data, forKey: Keys.layoutBackup)
         defaults.set(data, forKey: Keys.layout)
+    }
+
+    private static func decodeLayout(_ data: Data?) -> StoredLayout? {
+        guard let data else { return nil }
+        return try? JSONDecoder().decode(StoredLayout.self, from: data)
     }
 
     private enum Keys {
         static let layout = "launcher.iconLayout.v1"
+        static let layoutBackup = "launcher.iconLayout.recovery.v1"
     }
 }

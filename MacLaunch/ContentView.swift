@@ -549,7 +549,6 @@ struct ContentView: View {
         let settings = LauncherSettings()
         let library = AppLibrary(folders: settings.applicationFolders)
         let layoutStore = LaunchpadLayoutStore()
-        layoutStore.reconcile(apps: library.apps)
         _settings = StateObject(wrappedValue: settings)
         _library = StateObject(wrappedValue: library)
         _layoutStore = StateObject(wrappedValue: layoutStore)
@@ -821,7 +820,9 @@ struct ContentView: View {
             1,
             width - screenDockMetrics.leftInset - screenDockMetrics.rightInset
         )
-        let horizontalInset = max(56, usableWidth * 0.075)
+        // Keep the icon columns closer to the compact Launchpad grid instead
+        // of stretching them across almost the entire display width.
+        let horizontalInset = max(72, usableWidth * 0.14)
         let showsPageIndicator = !isSearching && pages.count > 1
 
         return CoreAnimationPager(
@@ -905,7 +906,7 @@ struct ContentView: View {
         let rows = settings.rowCount
         let pageSize = columns * rows
         let pageCount = max(1, (filteredItems.count + pageSize - 1) / pageSize)
-        let horizontalInset = max(56, mainPagerFrame.width * 0.075)
+        let horizontalInset = max(72, mainPagerFrame.width * 0.14)
         let metrics = LaunchpadGridMetrics(
             size: mainPagerFrame.size,
             columnCount: columns,

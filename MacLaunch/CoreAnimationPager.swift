@@ -17,7 +17,7 @@ struct LaunchpadTileStyle {
 
     var tileSize: CGSize {
         CGSize(
-            width: max(iconSize + 28, iconSize * 1.42),
+            width: max(iconSize + 14, iconSize * 1.2),
             height: iconSize + iconTitleSpacing + titleHeight
         )
     }
@@ -51,24 +51,23 @@ struct LaunchpadGridMetrics {
         let availableHeight = max(1, size.height - topInset - bottomInset)
 
         // macOS Launchpad lays out a page as evenly sized cells. Use 7 x 5 as
-        // the reference density, then let each axis contribute independently
-        // so changing only columns (or only rows) still visibly changes the
-        // icon size. Columns carry a little more weight on a wide Mac display.
+        // the reference density. Let the column count affect icon size more
+        // strongly; the available row height remains the hard safety limit.
         let columnScale = CGFloat(
-            pow(Double(7) / Double(columns), 1.12)
+            pow(Double(7) / Double(columns), 1.6)
         )
         let rowScale = CGFloat(
             pow(Double(5) / Double(rows), 0.42)
         )
-        let adaptiveIconSize = 104 * columnScale * rowScale
+        let adaptiveIconSize = 132 * columnScale * rowScale
 
         // Reserve a small gap between adjacent tile frames. LaunchpadTileStyle
         // is wider than the icon so long names and drag targets remain usable.
         let columnPitch = availableWidth / CGFloat(columns)
-        let maximumTileWidth = max(1, columnPitch - 8)
+        let maximumTileWidth = max(1, columnPitch - 4)
         let widthLimitedIconSize = min(
-            maximumTileWidth - 28,
-            maximumTileWidth / 1.42
+            maximumTileWidth - 14,
+            maximumTileWidth / 1.2
         )
         let provisionalFontSize = min(15, max(11, adaptiveIconSize * 0.135))
         let provisionalTitleHeight = provisionalFontSize * 2.2
